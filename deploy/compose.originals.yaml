@@ -1,0 +1,11 @@
+# Manual upgrade for an existing site with an admin account.
+# Apply only for this release, then return to compose.yaml. The same data volume is used.
+services:
+  app:
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        node scripts/backup.mjs create
+        node scripts/install-originals.mjs
+        exec node scripts/serve.mjs start

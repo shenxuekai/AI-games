@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <defs>
+    <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#a8dcd5"/><stop offset=".7" stop-color="#fffad5"/><stop offset="1" stop-color="#f8c688"/></linearGradient>
+    <linearGradient id="jade" x2=".8" y2="1"><stop stop-color="#629272"/><stop offset="1" stop-color="#255d56"/></linearGradient>
+    <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#e7ac73"/><stop offset="1" stop-color="#ffdc99"/></linearGradient>
+    <radialGradient id="sun"><stop stop-color="#fffee6"/><stop offset="1" stop-color="#ffffe1" stop-opacity="0"/></radialGradient>
+    <g id="leaf">
+      <path d="M0 0Q-10-66 89-79Q85-2 0 0" fill="url(#jade)"/>
+      <path d="M0 0L70-61M25-22L25-45M44-38H65" stroke="#abd19d" opacity=".6" stroke-width="2" fill="none"/>
+    </g>
+    <g id="fern">
+      <path d="M0 18Q44-97 15-198" stroke="#437f5c" stroke-width="6" fill="none"/>
+      <use href="#leaf" transform="translate(20 -171) rotate(-35) scale(.5)"/>
+      <use href="#leaf" transform="translate(23 -142) rotate(-110) scale(.45)"/>
+      <use href="#leaf" transform="translate(24 -110) rotate(3) scale(.7)"/>
+      <use href="#leaf" transform="translate(21 -70) rotate(-108) scale(.72)"/>
+      <use href="#leaf" transform="translate(12 -31) rotate(15) scale(.8)"/>
+    </g>
+    <g id="bloom">
+      <g fill="#f98374">
+        <ellipse rx="15" ry="33"/><ellipse rx="15" ry="33" transform="rotate(60)"/><ellipse rx="15" ry="33" transform="rotate(-60)"/>
+      </g>
+      <circle r="13" fill="#ffdf79"/><circle r="7" fill="#ec9647"/>
+    </g>
+    <g id="pot">
+      <use href="#fern" transform="rotate(21) scale(.85)"/>
+      <use href="#fern" transform="rotate(-22) scale(-.74 .74)"/>
+      <use href="#bloom" transform="translate(26 -112) scale(.75)"/>
+      <use href="#bloom" transform="translate(-41 -67) scale(.56)"/>
+      <path d="M-65 0H65L46 92H-45Z" fill="#c96a48"/><path d="M-42 0H65L46 92H-22Z" fill="#e8925d"/>
+      <rect x="-72" y="-6" width="144" height="26" rx="8" fill="#ffb872"/>
+      <path d="M-54 42H55" stroke="#ffe2aa" stroke-width="8"/>
+    </g>
+    <g id="vine">
+      <use href="#leaf" transform="rotate(95) scale(1.3)"/>
+      <use href="#leaf" transform="rotate(138) scale(1.5)"/>
+      <use href="#leaf" transform="rotate(47)"/>
+    </g>
+  </defs>
+  <path fill="url(#glass)" d="M0 0H960V540H0Z"/>
+  <circle cx="731" cy="94" r="220" fill="url(#sun)"/>
+  <g stroke="#568f82" stroke-width="11" fill="none" opacity=".46">
+    <path d="M-100 260L480-52L1060 260M-20 240H988M-20 122H980M0 367H960"/>
+    <path d="M120 0V446M254 0V446M396 0V446M564 0V446M706 0V446M840 0V446"/>
+  </g>
+  <path fill="#ffffec" opacity=".34" d="M232 0H401L-40 488H-145ZM812 0H854L424 460H340ZM861 0H960V69L647 460H480Z"/>
+  <path fill="#98ba78" d="M0 365Q88 202 162 382Q190 315 264 369Q359 261 437 390H625Q737 226 813 365Q889 205 960 358V488H0Z"/>
+  <path fill="#739e68" d="M0 388Q90 253 181 404Q265 360 391 417H660Q792 315 819 394Q891 308 960 380V466H0Z"/>
+  <path fill="url(#wood)" d="M0 412H960V540H0Z"/><path d="M0 435H960M0 487H960" stroke="#cf9160" stroke-width="4" opacity=".6"/>
+  <use href="#pot" transform="translate(133 346) scale(1.15)"/>
+  <use href="#pot" transform="translate(821 371) scale(-.94 .94)"/>
+  <use href="#pot" transform="translate(222 433) scale(.65)"/>
+  <use href="#pot" transform="translate(738 412) scale(.65)"/>
+  <g stroke="#84644d" stroke-width="4" fill="none"><path d="M714-21L751 117H671L714-21"/></g>
+  <path fill="#ca6946" d="M660 111H763L743 164H680Z"/>
+  <use href="#vine" transform="translate(706 114) scale(.47 -.47)"/>
+  <use href="#vine" transform="translate(25 -10) scale(1.45)"/><use href="#vine" transform="translate(195 -35) scale(.9)"/>
+  <use href="#vine" transform="translate(942 -12) scale(-1.38 1.38)"/>
+  <use href="#vine" transform="translate(20 572) scale(2 -1.65)"/><use href="#vine" transform="translate(950 561) scale(-2.2 -1.85)"/>
+  <use href="#bloom" transform="translate(877 459) scale(1.15)"/><use href="#bloom" transform="translate(87 499)"/>
+  <use href="#bloom" transform="translate(117 76) scale(.8)"/>
+</svg>

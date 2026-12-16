@@ -1,0 +1,41 @@
+{
+	auto_https disable_redirects
+	# HTTPS requests to the game IP can arrive without SNI.
+	default_sni {$BETA_GAME_HOST:127.0.0.1}
+	skip_install_trust
+}
+
+# Private Compose network only. Port 8081 is not published to the host.
+http://:8081 {
+	handle /api/health {
+		reverse_proxy app:4323
+	}
+	handle /healthz {
+		reverse_proxy app:4322 {
+			header_up Host {hostport}
+		}
+	}
+	handle {
+		respond 404
+	}
+}
+
+http://{$BETA_SITE_HOST:localhost}, http://{$BETA_GAME_HOST:127.0.0.1} {
+	redir https://{host}:{$BETA_HTTPS_PORT:8443}{uri} 308
+}
+
+https://{$BETA_SITE_HOST:localhost} {
+	tls {
+		issuer {$BETA_TLS_ISSUER:internal}
+	}
+	reverse_proxy app:4323
+}
+
+https://{$BETA_GAME_HOST:127.0.0.1} {
+	tls {
+		issuer {$BETA_TLS_ISSUER:internal}
+	}
+	reverse_proxy app:4322 {
+		header_up Host {hostport}
+	}
+}

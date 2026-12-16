@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- SPINDLE by Srikanth-AD. MIT license and original revision in LICENSE.txt. -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>绕线工坊</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #241a16; font: 16px system-ui, sans-serif; }
+    .scene { position: relative; width: min(100vw, 100dvh * 400 / 520); aspect-ratio: 400 / 520; container-type: inline-size; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; }
+    button { position: absolute; top: 78%; left: 50%; transform: translateX(-50%); min-width: 108px; min-height: 44px; padding: 6px 16px; border: 1px solid #ffe8ac; border-radius: 9px; background: #f3cb85; color: #382518; font: inherit; font-weight: 700; cursor: pointer; }
+    button[hidden] { display: none; }
+    button:focus-visible { outline: 3px solid #ffe8ac; outline-offset: 3px; }
+    .scene button { font-size: clamp(14px, 4cqw, 30px); padding: .55em 1.3em; border-radius: .65em; min-height: min(44px, 18cqw); }
+  </style>
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <main class="scene">
+    <canvas id="cv" width="400" height="520" aria-label="绕线工坊游戏区，围绕线轴顺时针拖动"></canvas>
+    <button id="action" type="button">开始绕线</button>
+  </main>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{
+  "name": "youxia-arcade",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs dev",
+    "dev:all": "npm run dev",
+    "lan": "node scripts/serve.mjs lan",
+    "lan:check": "node scripts/serve.mjs lan --check",
+    "check": "npm --prefix youcuo-web run check",
+    "game:create": "node scripts/create-game.mjs",
+    "originals:build": "node scripts/build-originals.mjs",
+    "originals:install": "node scripts/install-originals.mjs",
+    "test:originals": "node --test tests/e2e/originals.mjs",
+    "season:build": "node scripts/build-season.mjs",
+    "library:expand": "node scripts/install-season.mjs",
+    "test:season": "node --test tests/e2e/season.mjs",
+    "library:install": "node scripts/install-collection.mjs",
+    "test:discovery": "node --test tests/e2e/discovery.mjs",
+    "test:festival": "node --test tests/e2e/festival.mjs",
+    "backup": "node scripts/backup.mjs create",
+    "backup:list": "node scripts/backup.mjs list",
+    "restore": "node scripts/backup.mjs restore",
+    "test:e2e": "node --test tests/e2e/browser.mjs",
+    "test:email": "node --test tests/email.test.mjs tests/e2e/email.mjs",
+    "test:community": "node --test tests/e2e/community.mjs",
+    "test:quality": "node --test tests/e2e/quality.mjs",
+    "test:ratings": "node --test tests/e2e/ratings.mjs",
+    "test:social": "node --test tests/e2e/social.mjs",
+    "test:studio": "node --test tests/e2e/studio.mjs",
+    "test:moderation": "node --test tests/e2e/moderation.mjs",
+    "test:capacity": "node tests/e2e/capacity.mjs",
+    "test:beta": "node tests/e2e/beta.mjs",
+    "test:upgrade": "node tests/e2e/upgrade.mjs",
+    "storage:check": "node scripts/storage.mjs",
+    "health": "node scripts/healthcheck.mjs",
+    "deploy:check": "node scripts/preflight.mjs",
+    "deploy:example": "node scripts/preflight.mjs --example",
+    "build": "npm --prefix youcuo-web run build",
+    "build:all": "npm run build",
+    "start": "node scripts/serve.mjs start",
+    "start:all": "npm start"
+  },
+  "dependencies": {
+    "fflate": "0.8.2",
+    "nodemailer": "10.6.7",
+    "qrcode-generator": "1.4.4",
+    "yauzl": "3.4.0"
+  },
+  "devDependencies": {
+    "@types/yauzl": "3.4.0",
+    "playwright": "1.65.2"
+  }
+}

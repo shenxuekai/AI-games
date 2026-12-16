@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>潮汐信标</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background: #152440;
+      color: #f7f5ff;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 40% 90%, #13677755, transparent 70%),
+        repeating-radial-gradient(ellipse at 50% 140%, transparent 0 5vmin, #a9ddd40b 5.1vmin 5.25vmin),
+        linear-gradient(#101c36, #204563);
+    }
+    p, h1, h2 { margin: 0; }
+    button { font: inherit; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible { outline: 3px solid #fff4b1; outline-offset: 2px; }
+    .deck {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 2%;
+      width: min(96vw, 111dvh);
+      height: min(112vw, 96dvh);
+      container-type: inline-size;
+      padding: min(3vw, 3.2dvh);
+      border-radius: 3.6vmin;
+      background: linear-gradient(140deg, #1d3856, #0d233d);
+      border: 1px solid #bbf2f438;
+      box-shadow: 0 2vmin 7vmin #08112660;
+    }
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .header h1 { font-size: clamp(16px, 5cqw, 52px); letter-spacing: .08em; }
+    .count { color: #ffe399; font-size: clamp(14px, 4cqw, 42px); font-weight: 700; font-variant-numeric: tabular-nums; }
+    [data-round] { display: grid; grid-template-rows: 1fr auto; min-height: 0; gap: 2cqw; }
+    .board { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr); gap: 1.65cqw; }
+    .cell {
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+      border: 1px solid #b5dcd9;
+      border-radius: 2.4cqw;
+      background: linear-gradient(#c0e8d8, #8fd4cc);
+      box-shadow: inset 0 -.65cqw #32859955;
+      color: #134652;
+      font-weight: 700;
+      font-size: clamp(12px, 3.5cqw, 42px);
+    }
+    .cell:hover:not(:disabled) { background: #d7ffee; }
+    .cell:disabled { opacity: 1; cursor: default; color: #75abca; background: #1c405f; border-color: #385875; box-shadow: none; font-size: 6cqw; }
+    .cell.lit { color: #57381b; background: #ffde87; border-color: #fff3b7; box-shadow: inset 0 -.65cqw #bd6c266b; }
+    .cell[aria-current="location"] { box-shadow: inset 0 0 0 .85cqw #fffade, 0 0 3cqw #ffcd6780; background: #ffb84e; }
+    .caption { font-size: clamp(12px, 3.3cqw, 34px); line-height: 1.45; color: #c9e6f4; text-align: center; }
+    .action { min-height: 44px; padding: .6em 1.4em; color: #23364e; background: #ffdf97; border: 0; border-radius: .65em; font-weight: 700; }
+    .action:hover { background: #fff2c8; }
+    .intro, .finish { display: grid; justify-items: center; align-content: center; gap: 4cqw; font-size: clamp(14px, 4.5cqw, 44px); text-align: center; }
+    .finish strong { color: #fce394; font-size: 1.75em; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-labelledby="title">
+    <header class="header">
+      <h1 id="title">潮汐信标</h1>
+      <span class="count" data-count hidden>0 步</span>
+    </header>
+    <section class="intro" data-intro>
+      <p>沿着浅滩，把第一束光送到灯塔。</p>
+      <button class="action" type="button" data-begin>开始游戏</button>
+    </section>
+    <section data-round hidden>
+      <div class="board" data-board aria-label="浅滩棋盘"></div>
+      <p class="caption" data-hint aria-live="polite"></p>
+    </section>
+    <section class="finish" data-finish hidden>
+      <h2>灯塔亮了！</h2>
+      <strong data-result></strong>
+      <button class="action" type="button" data-replay>再玩一局</button>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const intro = document.querySelector('[data-intro]');
+      const round = document.querySelector('[data-round]');
+      const finish = document.querySelector('[data-finish]');
+      const board = document.querySelector('[data-board]');
+      const count = document.querySelector('[data-count]');
+      const hint = document.querySelector('[data-hint]');
+      const result = document.querySelector('[data-result]');
+      const begin = document.querySelector('[data-begin]');
+      const replay = document.querySelector('[data-replay]');
+
+      const embedded = window.parent !== window;
+      const parentOrigin = new URLSearchParams(location.search).get('parentOrigin');
+      const shallows = new Set([0, 1, 2, 6, 7, 8, 10, 11, 13, 14, 16, 17, 18, 19]);
+      const width = 5;
+      const goal = 19;
+      let active = false;
+      let position = 0;
+      let steps = 0;
+      let moves = [];
+
+      function report(type, value, route) {
+        if (embedded && parentOrigin && /^https?:\/\/[^/]+$/.test(parentOrigin)) {
+          window.parent.postMessage({ channel: 'youxia', version: 1, type, value, moves: route }, parentOrigin);
+        }
+      }
+
+      function start() {
+        position = 0;
+        steps = 0;
+        moves = [];
+        active = true;
+        intro.hidden = true;
+        finish.hidden = true;
+        round.hidden = false;
+        count.hidden = false;
+        count.textContent = '0 步';
+        hint.textContent = '点击相邻的浅滩，或用方向键前进。';
+        board.replaceChildren(...Array.from({ length: 20 }, (_, index) => {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'cell';
+          cell.dataset.cell = String(index);
+          cell.disabled = !shallows.has(index);
+          const name = index === 0 ? '起点' : index === goal ? '灯塔' : cell.disabled ? '深水' : '浅滩';
+          cell.textContent = cell.disabled ? '≈' : name === '浅滩' ? '·' : name;
+          cell.setAttribute('aria-label', name + '，第 ' + (Math.floor(index / width) + 1) + ' 行第 ' + (index % width + 1) + ' 列');
+          if (index === 0) {
+            cell.classList.add('lit');
+            cell.setAttribute('aria-current', 'location');
+          }
+          return cell;
+        }));
+        board.querySelector('[aria-current]').focus({ preventScroll: true });
+        report('started');
+      }
+
+      function move(next) {
+        if (!active) return;
+        const distance = Math.abs(next % width - position % width)
+          + Math.abs(Math.floor(next / width) - Math.floor(position / width));
+        if (distance !== 1 || !shallows.has(next)) {
+          hint.textContent = '请前往当前信标旁边的浅滩。';
+          return;
+        }
+        board.querySelector('[aria-current]').removeAttribute('aria-current');
+        const cell = board.querySelector('[data-cell="' + next + '"]');
+        cell.classList.add('lit');
+        cell.setAttribute('aria-current', 'location');
+        position = next;
+        steps += 1;
+        if (moves.length < 2048) moves.push(next);
+        count.textContent = steps + ' 步';
+        if (next === goal) {
+          active = false;
+          round.hidden = true;
+          finish.hidden = false;
+          result.textContent = steps + ' 步';
+          replay.focus({ preventScroll: true });
+          report('finished', steps, moves.length === steps ? moves : undefined);
+        } else {
+          hint.textContent = '信标已移动，继续前往灯塔。';
+          cell.focus({ preventScroll: true });
+        }
+      }
+
+      const directions = { ArrowUp: -width, ArrowDown: width, ArrowLeft: -1, ArrowRight: 1 };
+      board.addEventListener('click', (event) => {
+        const cell = event.target.closest('[data-cell]');
+        if (cell) move(Number(cell.dataset.cell));
+      });
+      document.addEventListener('keydown', (event) => {
+        if (!active || !(event.key in directions)) return;
+        event.preventDefault();
+        move(position + directions[event.key]);
+      });
+      begin.addEventListener('click', start);
+      replay.addEventListener('click', start);
+
+      report('ready');
+      if (embedded) start();
+    })();
+  </script>
+</body>
+</html>

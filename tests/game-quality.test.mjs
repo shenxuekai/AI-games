@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import test from 'node:test';
+import {qualityReport,neutralScore,recommendationWeight} from '../src/server/game-quality.mjs';
+
+test('游戏质量按北京时间取样，处理冷启动、短局、无协议、隐藏和小样本',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'arcade-ratings-'));
+  process.env.AIGAMES_DATA_DIR=dir;
+  const {database}=await import('../src/server/database.mjs');
+  const db=database();
+  t.after(()=>{db.close();rmSync(dir,{recursive:true,maxRetries:3});});
+  const day=86400000;
+  const now=Date.parse('2026-12-14T10:00:00+08:00');
+  const from=Date.parse('2026-12-14T00:00:00+08:00')-29*day;
+  db.exec(`
+    INSERT INTO games(slug) VALUES ('first'),('second'),('draft');
+    INSERT INTO game_versions (id,slug,title,category,input_mode,description,instructions,score_unit,score_order,ruleset,filename,html,preview_token,created_at)
+      SELECT slug,slug,slug,'休闲','触屏','','','分','desc','v1','a',X'00','',0 FROM games;
+    UPDATE games SET current_version=slug WHERE slug!='draft';
+    INSERT INTO players VALUES ('p','p1','玩家','',''),('q','p2','玩家二','','');
+    INSERT INTO game_reviews(player_id,slug,stars,content,updated_at,revision,hidden) VALUES
+      ('p','first',5,'短评',0,'a',0),('q','first',1,'隐藏短评',0,'b',1);
+    INSERT INTO game_likes VALUES ('p','first',0);
+  `);
+  const visit=({id='first',at=now,state='ready',closed=1,visible=1000,playing=1000,starts=1,finishes=1}={})=>
+    db.prepare('INSERT INTO play_visits VALUES(?,?,?,?,1,?,100,?,?,?,?,?)')
+      .run(randomUUID(),id,at,at,state,visible,playing,starts,finishes,closed);
+  const report=(slug='first')=>qualityReport(db,now).find(r=>r.slug===slug);
+  assert.equal(qualityReport(db,now).length,2);
+  assert.equal(neutralScore,66.25);
+  visit({at:from-1});
+  visit({at:now+1});
+  visit({state:'loading',starts:0,finishes:0,playing:0,visible:0});
+  visit({closed:0,at:now-89999});
+  visit({closed:0,at:now-90000});
+  visit({at:from});
+  visit({starts:10,finishes:8});
+  visit({state:'plain',starts:0,finishes:0,playing:day,visible:day});
+  const cold=report();
+  assert.deepEqual([cold.samples,cold.score,cold.votes,cold.average,cold.comments,cold.likes],[4,null,1,5,1,1]);
+  assert.equal(recommendationWeight(cold.score),neutralScore);
+  visit();
+  const g=report();
+  assert.deepEqual([g.exits,g.quick,g.played,g.started,g.completed,g.engagement],[5,0,5,4,4,3]);
+  assert.ok(g.score>neutralScore && g.score<100);
+  assert.equal(g.note,'完成率高');
+  for(let i=0;i<5;i++) visit({id:'second',finishes:0});
+  const weak=report('second');
+  assert.equal(weak.note,'关注开局体验');
+  assert.ok(weak.score<neutralScore && weak.score>=0);
+  assert.ok(weak.parts.time<g.parts.time);
+  assert.ok(weak.parts.completed<g.parts.completed);
+  assert.ok(weak.warnings.includes('关注通关难度'));
+  assert.deepEqual(g.warnings,[]);
+  const play=db.prepare('INSERT INTO game_play_hours VALUES (?,?,?,?)');
+  play.run(now,'first','',100);
+  for(let i=0;i<10;i++)play.run(now,'first','user'+i,1);
+  play.run(from-3600000,'first','user1',2);
+  const few=report();
+  assert.equal(few.accounts,10);
+  assert.equal(few.repeaters,0);
+  assert.ok(few.warnings.includes('复玩率偏低'));
+  for(let i=0;i<8;i++)play.run(now-3600000,'first','user'+i,1);
+  assert.equal(report().repeaters,8);
+  assert.deepEqual(report().warnings,[]);
+  assert.ok(report().score>few.score);
+  const before=weak.score;
+  visit({id:'second',state:'failed',starts:0,finishes:0,playing:0,visible:0});
+  visit({id:'second',state:'failed',starts:0,finishes:0,playing:0,visible:0});
+  assert.ok(report('second').score<before);
+  assert.equal(report('second').note,'检查加载失败');
+  db.exec("UPDATE game_reviews SET hidden=1; DELETE FROM game_likes; INSERT INTO game_operations(slug,hidden) VALUES ('first',1)");
+  assert.equal(report().hidden,true);
+  assert.ok(report().score<g.score);
+  assert.equal(report().average,null);
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+});

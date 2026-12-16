@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>弯道快递</title>
+  <link rel="stylesheet" href="./game.css">
+  <script src="./game.js" defer></script>
+</head>
+<body>
+  <main class="game">
+    <header class="hud">
+      <h1>弯道快递</h1>
+      <div class="meters" aria-label="本局数据">
+        <span class="time" data-time>60 秒</span>
+        <span class="score" data-count>0 件</span>
+        <button class="sound" data-sound type="button" aria-pressed="true">音效开启</button>
+      </div>
+    </header>
+    <div class="street" data-scene>
+      <img class="street-art" src="./assets/street.png" alt="">
+      <canvas width="480" height="210" data-road aria-label="配送车道" hidden></canvas>
+      <section class="overlay" data-intro>
+        <h2>日落大道</h2>
+        <p>换到门牌所在车道，送出手里的快件。</p>
+        <button class="action" data-begin type="button">开始配送</button>
+      </section>
+      <section class="overlay" data-finish hidden>
+        <h2>配送结束</h2>
+        <p class="outcome" data-result></p>
+        <button class="action" data-replay type="button">再跑一趟</button>
+      </section>
+    </div>
+    <div class="drive" data-drive hidden>
+      <p data-feedback aria-live="polite">下一个门牌在中间车道。</p>
+      <button data-left type="button" aria-label="向左换道">向左</button>
+      <button data-right type="button" aria-label="向右换道">向右</button>
+    </div>
+    <audio src="./assets/delivered.wav" data-chime preload="auto"></audio>
+  </main>
+</body>
+</html>

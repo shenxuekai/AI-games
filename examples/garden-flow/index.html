@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>花房巡线</title>
+  <link rel="stylesheet" href="./game.css">
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>花房巡线</h1>
+      <strong id="level"></strong>
+      <span id="score">0 次</span>
+    </header>
+    <div class="tray">
+      <div id="board" role="group" aria-label="花房水管"></div>
+      <section id="finish" hidden>
+        <h2>花房开满了！</h2>
+        <p id="result"></p>
+        <button id="restart" type="button">再玩一局</button>
+      </section>
+    </div>
+    <footer>
+      <span id="tip" role="status">旋转水管，把水引到每朵花</span>
+      <span id="bloom"></span>
+    </footer>
+  </main>
+</body>
+</html>

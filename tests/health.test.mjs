@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { availablePort } from './e2e/site.mjs';
+
+test('健康检查支持空库，SQLite 不可读时返回 503，并隐藏路径和凭证', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'youzuoji-health-'));
+  const port = await availablePort('127.0.0.1');
+  process.env.AIGAMES_DATA_DIR = dir;
+  process.env.AIGAMES_GAME_URL = `http://127.0.0.1:${port}`;
+  const { database } = await import('../src/server/database.mjs');
+  const { readiness } = await import('../src/server/health.mjs');
+  const { createBundleServer } = await import('../scripts/bundle-server.mjs');
+  const server = createBundleServer();
+  const db = database();
+  t.after(() => {
+    server.close();
+    server.closeAllConnections();
+    if (db.isOpen) db.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  server.listen(port, '127.0.0.1');
+  await once(server, 'listening');
+  const url = process.env.AIGAMES_GAME_URL + '/healthz';
+  const healthy = await fetch(url);
+  assert.equal(healthy.status, 200);
+  assert.equal(healthy.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await healthy.json(), { service: 'assets', status: 'ok', database: 'ok' });
+  assert.equal(readiness('site').status, 200);
+  const errors = [];
+  t.mock.method(console, 'error', line => errors.push(line));
+  db.close();
+  const failed = await fetch(url + '?preview=private-value');
+  assert.equal(failed.status, 503);
+  assert.deepEqual(await failed.json(), { service: 'assets', status: 'unavailable', database: 'error' });
+  assert.equal(readiness('site').status, 503);
+  assert.deepEqual(errors.map(line => JSON.parse(line).service), ['assets', 'site']);
+  assert.ok(errors.every(line => !line.includes('private-value') && !line.includes('youzuoji-health-')));
+});

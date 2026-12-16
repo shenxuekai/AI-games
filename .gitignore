@@ -1,0 +1,19 @@
+node_modules/
+.aigames/
+.env
+.env.*
+!.env.example
+!.env.beta.example
+!.env.production.example
+
+# Local SMTP credentials, TLS keys and database exports
+*.env
+*.pem
+*.key
+*.pfx
+youzuoji-beta-ca.crt
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log

@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- FIREFLY by Srikanth-AD. MIT license and source revision in LICENSE.txt. -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拾萤</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body { display: grid; min-height: 100dvh; place-items: center; background: #0c1427; font: 16px system-ui, sans-serif; }
+    .scene { position: relative; width: min(100vw, 100dvh * 400 / 460); aspect-ratio: 400 / 460; container-type: inline-size; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    button { position: absolute; top: 80%; left: 50%; transform: translateX(-50%); min-height: 44px; padding: 6px 18px; white-space: nowrap; border: 1px solid #e5cb8a; border-radius: 9px; background: #ffdf95; color: #283024; font: inherit; font-weight: 700; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #fff2ca; outline-offset: 3px; }
+    button[hidden] { display: none; }
+    .scene button { font-size: clamp(14px, 4cqw, 30px); padding: .55em 1.3em; border-radius: .65em; min-height: min(44px, 18cqw); }
+  </style>
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <main class="scene">
+    <canvas id="c" width="400" height="460" aria-label="拾萤游戏区，点击林间的萤火虫收集积分"></canvas>
+    <button id="start" type="button">开始收集</button>
+  </main>
+</body>
+</html>

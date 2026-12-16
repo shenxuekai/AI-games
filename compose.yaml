@@ -1,0 +1,122 @@
+name: youzuoji-beta
+
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "5m"
+    max-file: "3"
+
+services:
+  app:
+    logging: *logs
+    build:
+      context: .
+      args:
+        NPM_REGISTRY: ${BETA_NPM_REGISTRY:-https://registry.npmjs.org}
+    init: true
+    restart: unless-stopped
+    environment:
+      AIGAMES_FRONTEND_URL: "https://${BETA_SITE_HOST:-localhost}:${BETA_HTTPS_PORT:-8443}"
+      AIGAMES_GAME_URL: "https://${BETA_GAME_HOST:-127.0.0.1}:${BETA_HTTPS_PORT:-8443}"
+      AIGAMES_BACKUP_DIR: /var/backups/youzuoji
+      AIGAMES_DISK_WARN_GB: "${AIGAMES_DISK_WARN_GB:-5}"
+      AIGAMES_MONITOR_DIR: /home/node
+      # Only Caddy exposes ports. It supplies the client IP to the private Next.js service.
+      AIGAMES_TRUST_PROXY: "1"
+      AIGAMES_RATE_REGISTER: "${AIGAMES_RATE_REGISTER:-10/3600}"
+      AIGAMES_RATE_LOGIN: "${AIGAMES_RATE_LOGIN:-10/600}"
+      AIGAMES_RATE_ACCOUNT: "${AIGAMES_RATE_ACCOUNT:-24/600}"
+      AIGAMES_RATE_RECOVERY: "${AIGAMES_RATE_RECOVERY:-8/600}"
+      AIGAMES_RATE_ADMIN_LOGIN: "${AIGAMES_RATE_ADMIN_LOGIN:-5/900}"
+      AIGAMES_RATE_START: "${AIGAMES_RATE_START:-60/60}"
+      AIGAMES_RATE_SUBMIT: "${AIGAMES_RATE_SUBMIT:-20/60}"
+      AIGAMES_RATE_FEEDBACK: "${AIGAMES_RATE_FEEDBACK:-5/600}"
+      AIGAMES_RATE_REPORT: "${AIGAMES_RATE_REPORT:-8/600}"
+      AIGAMES_RATE_VISIT: "${AIGAMES_RATE_VISIT:-900/60}"
+      AIGAMES_RATE_RATINGS: "${AIGAMES_RATE_RATINGS:-30/60}"
+      MAIL_ENABLED: "${MAIL_ENABLED:-false}"
+      MAIL_REGISTRATION_VERIFICATION_REQUIRED: "${MAIL_REGISTRATION_VERIFICATION_REQUIRED:-}"
+      MAIL_PROVIDER: "${MAIL_PROVIDER:-smtp}"
+      MAIL_FROM_ADDRESS: "${MAIL_FROM_ADDRESS:-noreply@example.com}"
+      MAIL_FROM_NAME: "${MAIL_FROM_NAME:-游作集}"
+      MAIL_SMTP_HOST: "${MAIL_SMTP_HOST:-smtp.resend.com}"
+      MAIL_SMTP_PORT: "${MAIL_SMTP_PORT:-587}"
+      MAIL_SMTP_SECURITY: "${MAIL_SMTP_SECURITY:-starttls}"
+      MAIL_SMTP_USERNAME: "${MAIL_SMTP_USERNAME:-resend}"
+      MAIL_CODE_MINUTES: "${MAIL_CODE_MINUTES:-10}"
+      MAIL_TIMEOUT_SECONDS: "${MAIL_TIMEOUT_SECONDS:-10}"
+      MAIL_DAILY_LIMIT: "${MAIL_DAILY_LIMIT:-100}"
+      MAIL_SMTP_CONFIG_FILE: /run/secrets/smtp_config
+    secrets:
+      - smtp_config
+    volumes:
+      - arcade-data:/var/lib/youzuoji
+      - monitor-state:/home/node:ro
+      - type: bind
+        source: ${BETA_BACKUP_DIR:-./.aigames/beta-backups}
+        target: /var/backups/youzuoji
+    healthcheck:
+      test: ["CMD", "node", "scripts/healthcheck.mjs", "--internal"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  proxy:
+    logging: *logs
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "2", "-O", "/dev/null", "http://127.0.0.1:8081/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      BETA_SITE_HOST: ${BETA_SITE_HOST:-localhost}
+      BETA_GAME_HOST: ${BETA_GAME_HOST:-127.0.0.1}
+      BETA_HTTPS_PORT: ${BETA_HTTPS_PORT:-8443}
+      BETA_TLS_ISSUER: ${BETA_TLS_ISSUER:-internal}
+    ports:
+      - "${BETA_BIND_IP:-127.0.0.1}:${BETA_HTTP_PORT:-8080}:80"
+      - "${BETA_BIND_IP:-127.0.0.1}:${BETA_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - proxy-data:/data
+      - proxy-config:/config
+
+  monitor:
+    image: node:24-bookworm-slim
+    logging: *logs
+    user: node
+    restart: unless-stopped
+    init: true
+    command: ["node", "/watch.mjs"]
+    environment:
+      AIGAMES_FRONTEND_URL: "https://${BETA_SITE_HOST:-localhost}:${BETA_HTTPS_PORT:-8443}"
+      AIGAMES_GAME_URL: "https://${BETA_GAME_HOST:-127.0.0.1}:${BETA_HTTPS_PORT:-8443}"
+      MONITOR_INTERVAL: "${MONITOR_INTERVAL:-15}"
+      MONITOR_FAILURES: "${MONITOR_FAILURES:-3}"
+      ALERT_WEBHOOK_URL: "${ALERT_WEBHOOK_URL:-}"
+    volumes:
+      - ./scripts/monitor.mjs:/watch.mjs:ro
+      - monitor-state:/home/node
+    healthcheck:
+      test: ["CMD", "node", "-e", "const s=JSON.parse(require('fs').readFileSync('/home/node/status.json'));process.exitCode=Number(Date.now()-Date.parse(s.at)>(s.interval+20)*1000)"]
+      interval: 10s
+      timeout: 4s
+      retries: 3
+      start_period: 10s
+
+secrets:
+  smtp_config:
+    file: ${MAIL_SMTP_CONFIG_FILE:-./.env.example}
+
+volumes:
+  monitor-state:
+  arcade-data:
+  proxy-data:
+  proxy-config:

@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- METRONOME by Srikanth-AD. MIT license and original revision in LICENSE.txt. -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>节拍摆</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #101629; font: 16px system-ui, sans-serif; }
+    .scene { position: relative; width: min(100vw, 100dvh * 400 / 460); aspect-ratio: 400 / 460; container-type: inline-size; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+    button { position: absolute; top: 79%; left: 50%; transform: translateX(-50%); min-width: 108px; min-height: 44px; padding: 6px 16px; border: 1px solid #fbe09b; border-radius: 9px; background: #ffcf6e; color: #242237; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+    button.on-beat { background: #fff1a7; box-shadow: 0 0 26px #e8bb56b5; }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .scene button { font-size: clamp(14px, 4cqw, 30px); padding: .55em 1.3em; border-radius: .65em; min-height: min(44px, 18cqw); }
+  </style>
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <main class="scene">
+    <canvas id="c" width="400" height="460" aria-label="节拍摆游戏区，摆针经过中线时击拍"></canvas>
+    <button id="action" type="button">开始挑战</button>
+  </main>
+</body>
+</html>

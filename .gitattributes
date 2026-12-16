@@ -1,0 +1,6 @@
+# Game source checksums must be stable across Windows and Linux.
+* text=auto eol=lf
+*.zip binary
+*.png binary
+*.webp binary
+*.wav binary

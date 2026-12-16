@@ -1,0 +1,8 @@
+.git
+**/node_modules
+**/.next
+**/.e2e-*
+**/.aigames
+**/.env*
+**/*.sqlite*
+**/*.tsbuildinfo

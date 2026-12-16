@@ -1,0 +1,18 @@
+.email-fields,.email-panel { display:grid; gap:10px; min-width:0; grid-template-columns:minmax(0,1fr); }
+.email-fields input,.email-panel input { min-width:0; width:100%; }
+.code-inputs { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:9px; }
+.code-inputs input { font-variant-numeric:tabular-nums; letter-spacing:.16em; font-weight:700; }
+.code-inputs input::placeholder { letter-spacing:normal; font-weight:400; }
+.code-inputs .button { min-height:44px; color:var(--accent-deep); background:var(--tint); padding:8px 12px; white-space:nowrap; }
+.code-inputs .button:disabled { opacity:1; color:var(--muted); cursor:default; }
+.email-fields .email-status { color:var(--teal); padding:7px 10px; border-radius:9px; background:#e3f8f4; }
+.email-panel strong { overflow-wrap:anywhere; }
+.email-panel h2 svg { color:var(--accent); }
+.recovery-panel .leaderboard-periods { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.recovery-panel p { line-height:1.6; margin-block:2px; }
+@media(max-width:420px) {
+  .code-inputs .button { padding-inline:9px; font-size:.81rem; }
+  .code-inputs .button svg { display:none; }
+  .code-inputs input { padding-inline:8px; letter-spacing:.05em; }
+  .email-fields input { font-size:16px; }
+}
