@@ -24,6 +24,15 @@
 
 任何人都能直接试玩，注册无需邀请码。开启[邮箱验证码](email.md)后，新玩家用昵称、口令和邮箱验证码注册。已有账号仍用昵称和口令登录，可在账号设置里补绑邮箱。后台的内测模式只控制首页和公告页的提示。想用同一可信网络的手机试玩，可在生产构建后运行 `npm run lan`，打开终端打印的主站地址。使用 `npm run lan:check` 可先做仅限本机的检查。默认启动和 Docker 内测的监听设置保持不变。
 
+## 技术架构
+
+| 模块 | 实现与职责 |
+| --- | --- |
+| [主站](../youcuo-web/src/app) | Next.js 16、React 19 和 TypeScript。页面与服务端接口共同处理游戏发布、玩家身份、成绩、存档与后台管理。 |
+| [游戏资源服务](../scripts/bundle-server.mjs) | 独立 Node.js 服务，默认使用 `http://127.0.0.1:4322`。主站通过沙箱 iframe 加载游戏，双方通过消息传递开局、结算与存档数据。主站和游戏服务须使用不同主机名。 |
+| [服务端与数据](../src/server) | SQLite 默认存放在 `.aigames/arcade.sqlite`，保存已发布的游戏包和历史版本、账号、榜单、云存档及运营数据。替换源码目录里的 ZIP 后，还需发布新版本。 |
+| [部署](../compose.yaml) | Docker Compose 编排应用、Caddy 反向代理与监测服务。主站和游戏使用独立地址，SQLite 使用持久卷，备份写入单独目录。 |
+
 ## 统一启动
 
 使用 Node.js 22.23.4 或更新版本，在项目根目录安装项目和 Next.js 应用的依赖。
@@ -47,6 +56,28 @@ npm start
 ```
 
 启动后打开 [游作集](http://localhost:4323/) 或 [管理后台](http://localhost:4323/admin)。Next.js 服务端处理上传发布、账号和榜单，游戏包由 `http://127.0.0.1:4322` 提供。账号、游戏包、封面、运营配置、账号收藏、云存档、玩家反馈和公开榜单保存在 `.aigames/arcade.sqlite`，游客收藏和本机最佳保存在浏览器中。
+
+### 在空库发布第一款游戏
+
+首次启动会创建数据库，**游戏需要单独发布**。下面的链接使用默认本机地址，只用于本地调试。
+
+1. 在管理后台设置管理员口令，打开[《回声速递》的预填表单](http://localhost:4323/admin?sample=echo-express)。
+2. 选择 [echo-express.zip](../examples/originals/echo-express.zip)，点击「上传并预览」。第一关先走到 A 踏板，点「留影」，再去取金色包裹并送到绿旗。
+3. 点击「确认发布」，从[游戏库](http://localhost:4323/games)进入游戏。登录后可以提交成绩，在个人中心查看进度。
+
+### 复现完整示例库
+
+从空库开始，先按[首批八款样例](#上传并发布样例)逐款上传并发布。若已试发《回声速递》，最后一步安装会跳过它。按 `Ctrl+C` 停止使用该数据库的服务，再依次执行以下命令。其中 `library:install`、`library:expand` 和 `originals:install` 会**直接发布**内置游戏，每步成功后再继续。
+
+```powershell
+npm run backup
+npm run library:install
+npm run library:expand
+npm run originals:install
+npm run dev
+```
+
+[轻游系列](game-collection.md)增加 12 款，[挑战版](season.md)新增 30 款并升级 4 款旧作，[原创系列](originals.md)补齐 2 款。版本升级沿用游戏标识，计算作品总数时只计一次。
 
 ### 配置地址和数据目录
 
